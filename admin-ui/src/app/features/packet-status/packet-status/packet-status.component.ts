@@ -197,14 +197,35 @@ export class PacketStatusComponent implements OnInit {
         const res: any = response;
         if (res && res.response && res.response.message) {
           const message = res.response.message;
-          if(message.startsWith('Card details sent')){
-          this.showPopup('Success', res.response.message, 'Close', 'success');
+          if(message.startsWith(appConstants.CARD_SENT_SUCCESS)){
+            this.showPopup('Success', res.response.message, 'Close', 'success');
           } else {
-          this.showPopup('Error', res.response.message, 'Close', 'error');
+            this.showPersoError(message);
           }
         } 
       }
     });
+  }
+
+  showPersoError(message: string) {
+    let displayMessage = message;
+    if (message.includes(appConstants.ERROR_PLACE_OF_ENROLLEMENT) ||
+                message.toLowerCase().includes(appConstants.ERROR_REQUEST_ENROLLEMENT.toLowerCase())) {
+      displayMessage = appConstants.ERROR_PLACE_OF_ENROLLEMENT_MESSAGE;
+    }
+    else if (message.toLowerCase().includes(appConstants.ERROR_REQUEST_EXISTING_IN_PROGRESS.toLowerCase())) {
+      displayMessage = appConstants.ERROR_REQUEST_EXISTING_IN_PROGRESS_MESSAGE;
+    }
+    else if (message.includes(appConstants.ERROR_TRANSACTION_ID_ALREADY_EXIST) ||
+                message.toLowerCase().includes(appConstants.ERROR_REQUEST_EXISTING_IN_PROGRESS.toLowerCase())) {
+      displayMessage = appConstants.ERROR_TRANSACTION_ID_ALREADY_EXIST_MESSAGE;
+    }
+    else if (message.includes(appConstants.ERROR_PLACE_OF_RESIDENCE) ||
+                  message.toLowerCase().includes(appConstants.ERROR_REQUEST_ADDRESS.toLowerCase())) {
+      displayMessage = appConstants.ERROR_PLACE_OF_RESIDENCE_MESSAGE;
+    }
+    this.error = true;
+    this.showPopup('Error', displayMessage, 'Close', 'error');
   }
 
   showPopup(title: string, message: string, buttonText: string, type: 'success' | 'error' | 'message') {
